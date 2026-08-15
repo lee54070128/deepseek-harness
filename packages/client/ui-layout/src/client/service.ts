@@ -27,6 +27,12 @@ export interface ILayout {
   openDetails(): void
   /** Close the details panel. */
   closeDetails(): void
+  /** Toggle the file-explorer rail (closed ⟷ contract default width). */
+  toggleRail(): void
+  /** Open the file-explorer rail (no-op when already open). */
+  openRail(): void
+  /** Close the file-explorer rail. */
+  closeRail(): void
 }
 
 /** Cross-plugin panel-action face (ctx.layout). */
@@ -57,6 +63,21 @@ export class LayoutController implements ILayout {
   /** Close the details panel. */
   closeDetails(): void {
     this.#require().closeDetails()
+  }
+
+  /** Toggle the file-explorer rail (closed ⟷ contract default width). */
+  toggleRail(): void {
+    this.#require().toggleRail()
+  }
+
+  /** Open the file-explorer rail (no-op when already open). */
+  openRail(): void {
+    this.#require().openRail()
+  }
+
+  /** Close the file-explorer rail. */
+  closeRail(): void {
+    this.#require().closeRail()
   }
 
   #require(): PanelActions {

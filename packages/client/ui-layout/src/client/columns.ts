@@ -14,7 +14,7 @@
  */
 
 /** Resolved widths for one frame; center may drop below CENTER_MIN only at the final fallback. */
-export interface Columns { sidebar: number; center: number; details: number }
+export interface Columns { sidebar: number; center: number; details: number; rail: number }
 
 // Contract-frozen geometry: the three-column concession chain's fixed points.
 /** Center column floor; only the final fallback may go below it. */
@@ -37,6 +37,12 @@ export const DETAILS_MIN = 300
 export const DETAILS_MAX = 520
 /** Details width before any user drag. */
 export const DETAILS_DEFAULT = 360
+/** Rail drag clamp floor (file-explorer rail, far right). */
+export const RAIL_MIN = 240
+/** Rail drag clamp ceiling. */
+export const RAIL_MAX = 480
+/** Rail width before any user drag. */
+export const RAIL_DEFAULT = 300
 
 /**
  * Clamp a panel width into its contract range.
@@ -50,28 +56,42 @@ export function clampWidth(px: number, min: number, max: number): number {
 }
 
 /**
- * Solve the three column widths for one viewport frame. Pure: no hysteresis —
+ * Solve the four column widths for one viewport frame. Pure: no hysteresis —
  * the output is a function of (viewport, preferences) only, so recovery on
  * re-widening is automatic. Preferences re-clamp here because they cross the
  * store boundary and callers may still supply stale ranges.
  * @param viewport - available frame width in px.
  * @param sidebar - sidebar width preference in px (0 = closed).
  * @param details - details width preference in px (0 = closed).
- * @returns resolved widths; details 0 means visually closed (never unmounted), while a closed sidebar keeps its compact rail.
+ * @param rail - file-explorer rail width preference in px (0 = closed).
+ * @returns resolved widths; details/rail 0 means visually closed (never
+ * unmounted), while a closed sidebar keeps its compact rail.
  */
-export function computeColumns(viewport: number, sidebar: number, details: number): Columns {
+export function computeColumns(
+  viewport: number,
+  sidebar: number,
+  details: number,
+  rail: number,
+): Columns {
   // The sidebar is fixed at its preference (or the rail) — it never concedes.
   const s = sidebar === 0 ? SIDEBAR_COLLAPSED : clampWidth(sidebar, SIDEBAR_MIN, SIDEBAR_MAX)
   const d0 = details === 0 ? 0 : clampWidth(details, DETAILS_MIN, DETAILS_MAX)
+  const r0 = rail === 0 ? 0 : clampWidth(rail, RAIL_MIN, RAIL_MAX)
 
   // Step 1: everything fits at preferred widths.
-  if (s + d0 + CENTER_MIN <= viewport) return { sidebar: s, center: viewport - s - d0, details: d0 }
+  if (s + d0 + r0 + CENTER_MIN <= viewport) return { sidebar: s, center: viewport - s - d0 - r0, details: d0, rail: r0 }
 
-  // Step 2: shrink details toward its minimum.
+  // Step 2: shrink the rail toward its minimum (outer/optional column concedes first).
+  const r1 = r0 === 0 ? 0 : Math.max(RAIL_MIN, viewport - s - d0 - CENTER_MIN)
+  if (s + d0 + r1 + CENTER_MIN <= viewport) return { sidebar: s, center: CENTER_MIN, details: d0, rail: r1 }
+
+  // Step 3: close the rail; details keeps its preference when it now fits,
+  // otherwise shrinks toward its minimum.
+  if (s + d0 + CENTER_MIN <= viewport) return { sidebar: s, center: viewport - s - d0, details: d0, rail: 0 }
   const d1 = d0 === 0 ? 0 : Math.max(DETAILS_MIN, viewport - s - CENTER_MIN)
-  if (s + d1 + CENTER_MIN <= viewport) return { sidebar: s, center: CENTER_MIN, details: d1 }
+  if (s + d1 + CENTER_MIN <= viewport) return { sidebar: s, center: CENTER_MIN, details: d1, rail: 0 }
 
-  // Step 3: auto-close details (derived — preferences untouched); center
+  // Step 4: auto-close details too (derived — preferences untouched); center
   // absorbs any remaining deficit (may drop below CENTER_MIN).
-  return { sidebar: s, center: Math.max(0, viewport - s), details: 0 }
+  return { sidebar: s, center: Math.max(0, viewport - s), details: 0, rail: 0 }
 }

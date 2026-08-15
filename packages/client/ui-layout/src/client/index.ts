@@ -71,6 +71,14 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
      */
     'details': { kind: 'single'; scope: 'session'; owner: DetailsOwnerProps }
     /**
+     * A fourth native column let of the frame: the file-explorer / git / search
+     * rail, shown when the layout opens it. Intentionally empty by default:
+     * feature plugins (e.g. the interface-enhancement rail) register into it,
+     * and no shipped occupant exists. Scope is session-maybe so the rail keeps
+     * its content across session switches without remounting.
+     */
+    'rail': { kind: 'single'; scope: 'session-maybe'; owner: RailOwnerProps }
+    /**
      * Frame-wide floating layer, above every column and outside their scroll
      * containers. Deliberately generic and unowned by any feature: a badge, a
      * toast stack or a status pill all belong here, and entries order among
@@ -104,6 +112,14 @@ export interface ConvOwnerProps {}
 /** Details owner share: empty — sessionId arrives as a framework-standard prop. */
 export interface DetailsOwnerProps {}
 
+/** Rail owner share: the rendered column state passed by the frame. */
+export interface RailOwnerProps {
+  /** True when the rail is closed (width 0). */
+  collapsed: boolean
+  /** Rendered column width in px (0 when closed). */
+  width: number
+}
+
 /** Required services (cordis fiber inject — the loader passes all module exports as an object plugin). */
 export const inject = ['slots', 'theme']
 
@@ -123,6 +139,7 @@ export function apply(ctx: ClientContext): void {
         'sidebar': { kind: 'single', scope: 'root' },
         'conversation': { kind: 'single', scope: 'session-maybe' },
         'details': { kind: 'single', scope: 'session' },
+        'rail': { kind: 'single', scope: 'session-maybe' },
         'shell.overlay': { kind: 'list', scope: 'root' },
       },
       // Exclusive store: the factory itself — the framework instantiates per
