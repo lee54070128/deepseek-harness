@@ -1,0 +1,432 @@
+/* File-explorer rail: vertical split header / tree / git footer. Row hover
+   and selection are pure CSS; tooltips and the context menu live in the
+   shell overlay (they must escape the rail's own overflow clipping). */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+}
+
+.header {
+  flex: 0 0 auto;
+  padding: 8px 8px 4px;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+
+.projectRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.projectName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.projectGit {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sortGroup {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sortButton,
+.iconButton {
+  border: none;
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+  white-space: nowrap;
+}
+
+.sortButton:hover,
+.iconButton:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.sortActive {
+  color: var(--dsw-alias-brand-primary);
+}
+
+.sortArrow {
+  margin-left: 2px;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 0;
+  /* Elevated-surface scrollbar rebind: this sheet also paints the dialog
+     card on --dsw-alias-bg-layer-2, and the scrollbar indirection must match
+     that rung (see ui-theme scrollbar.css). */
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+.tree {
+  outline: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding-right: 8px;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 6px;
+}
+
+.row:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.rowSelected {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.rowIgnored {
+  opacity: 0.55;
+}
+
+/* Two-second reveal pulse after a create. */
+.rowHighlighted {
+  animation: rail-highlight 2s ease-out;
+}
+
+@keyframes rail-highlight {
+  0% { background: var(--dsw-alias-interactive-bg-active); }
+  100% { background: transparent; }
+}
+
+.chevron {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.kindIcon {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+/* Folder glyph keeps the primary tint; file glyphs inherit the neutral. */
+.kindFolder {
+  color: var(--dsw-alias-brand-primary);
+}
+
+.rowName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gitBadge {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  text-align: center;
+  line-height: 14px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.gitBadge[data-state='added'] {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.gitBadge[data-state='modified'] {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.gitBadge[data-state='deleted'] {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.rowDate {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* In-flight listing spinner on a directory row. */
+.rowSpinner {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--dsw-alias-border-l2);
+  border-top-color: var(--dsw-alias-brand-primary);
+  animation: rail-spin 0.8s linear infinite;
+}
+
+@keyframes rail-spin {
+  to { transform: rotate(360deg); }
+}
+
+.error {
+  padding: 8px 10px;
+  color: var(--dsw-alias-state-error-primary);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.footer {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+  padding: 4px 8px;
+}
+
+.branchBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.branchLabel {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.branchSelect {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  padding: 2px 4px;
+}
+
+.branchSelect:disabled {
+  opacity: 0.6;
+}
+
+.branchError {
+  flex: 0 0 auto;
+  color: var(--dsw-alias-state-error-primary);
+  font-weight: 700;
+}
+
+/* Shell-overlay surfaces: fixed, above every column. The overlay layer is
+   click-through, so these opt back into pointer events. */
+.tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 320px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  /* A touch grayer than the theme surface (layer-1), not black/white. */
+  background: var(--dsw-alias-bg-layer-1);
+  border: 1px solid var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  box-shadow: var(--dsw-shadow-lv2);
+  pointer-events: none;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.menu {
+  position: fixed;
+  z-index: 1001;
+  min-width: 140px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-2);
+  box-shadow: var(--dsw-shadow-lv3);
+  pointer-events: auto;
+}
+
+.menu button {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.menu button:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.menu button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.menuDivider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--dsw-alias-border-l1);
+}
+
+/* Dialog backdrop + card (input/confirm/error). */
+.dialogBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1002;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dsw-alias-bg-mask-1);
+}
+
+.dialog {
+  width: 320px;
+  max-width: calc(100vw - 48px);
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-layer-2);
+  box-shadow: var(--dsw-shadow-lv3);
+  color: var(--dsw-alias-label-primary);
+}
+
+.dialogTitle {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dialogInput {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+}
+
+.dialogInput:focus {
+  outline: none;
+  border-color: var(--dsw-alias-brand-primary);
+}
+
+.dialogText {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+  word-break: break-all;
+}
+
+.dialogButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.dialogButton,
+.dialogButtonPrimary,
+.dialogButtonDanger {
+  border: none;
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.dialogButton {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.dialogButtonPrimary {
+  background: var(--dsw-alias-brand-primary);
+  color: var(--dsw-static-neutral-bluish-00);
+}
+
+.dialogButtonDanger {
+  background: var(--dsw-alias-state-error-primary);
+  color: var(--dsw-static-neutral-bluish-00);
+}
+
+/* Full project path in the footer. */
+.rootPath {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--dsw-alias-label-tertiary);
+  margin-bottom: 2px;
+}
+
+/* Header utility button opening the rail column. */
+.railToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.railToggle:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.railToggleIcon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Empty-state hint when no session is current. */
+.empty {
+  padding: 16px 12px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 1.6;
+}

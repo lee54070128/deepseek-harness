@@ -66,6 +66,11 @@
       config:
         maxNoteBytes: 8192
 
+    # File-explorer rail host Remote: session-rooted listing with git status /
+    # ignore / mtime, plus branch listing/checkout and file operations.
+    - id: ide-rail-host
+      name: '@deepseek-ai/dsh-ide-rail-host'
+
     # Browser Session export: `/export` command plus the shared download dialog.
     - id: session-log-download
       name: '@deepseek-ai/dsh-session-log-export'
@@ -179,6 +184,11 @@
 
     - id: ui-layout
       name: '@deepseek-ai/dsh-client-ui-layout'
+
+    # File-explorer rail: registers the resource manager into ui-layout's
+    # 'rail' slot (tree, context menu, git status, hover tooltip).
+    - id: ui-rail
+      name: '@deepseek-ai/dsh-client-ui-rail'
 
     - id: ui-sidebar
       name: '@deepseek-ai/dsh-client-ui-sidebar'
